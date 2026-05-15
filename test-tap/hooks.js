@@ -369,6 +369,54 @@ test('afterEach.always run even if beforeEach failed', t => {
 	});
 });
 
+test('cleanup runs before tests and after.always even if tests fail', t => {
+	t.plan(1);
+
+	const array = [];
+	return promiseEnd(new Runner({file: import.meta.url}), runner => {
+		runner.chain.cleanup(() => {
+			array.push('cleanup');
+		});
+
+		runner.chain('test', () => {
+			array.push('test');
+			throw new Error('something went wrong');
+		});
+	}).then(() => {
+		t.strictSame(array, ['cleanup', 'test', 'cleanup']);
+	});
+});
+
+test('cleanupEach runs beforeEach and afterEach.always around every test', t => {
+	t.plan(1);
+
+	const array = [];
+	return promiseEnd(new Runner({file: import.meta.url}), runner => {
+		runner.chain.cleanupEach(a => {
+			array.push(`cleanupEach ${a.title}`);
+		});
+
+		runner.chain.serial('first', a => {
+			array.push('first');
+			a.pass();
+		});
+
+		runner.chain.serial('second', () => {
+			array.push('second');
+			throw new Error('something went wrong');
+		});
+	}).then(() => {
+		t.strictSame(array, [
+			'cleanupEach beforeEach hook for first',
+			'first',
+			'cleanupEach afterEach.always hook for first',
+			'cleanupEach beforeEach hook for second',
+			'second',
+			'cleanupEach afterEach.always hook for second',
+		]);
+	});
+});
+
 test('afterEach: property `passed` of execution-context is false when test failed and true when test passed', t => {
 	t.plan(1);
 

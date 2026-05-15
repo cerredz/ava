@@ -130,13 +130,77 @@ test('conditional chains preserve hook access when skipped', t => {
 	t.notThrows(() => {
 		chain.skipIf(true).beforeEach('title', () => {});
 		chain.runIf(false).afterEach('title', () => {});
+		chain.skipIf(true).cleanup('title', () => {});
+		chain.runIf(false).cleanupEach('title', () => {});
 	});
 
-	t.is(calls.length, 2);
+	t.is(calls.length, 6);
 	t.is(calls[0].metadata.type, 'beforeEach');
 	t.is(calls[0].metadata.skipped, undefined);
 	t.is(calls[1].metadata.type, 'afterEach');
 	t.is(calls[1].metadata.skipped, undefined);
+	t.is(calls[2].metadata.type, 'before');
+	t.is(calls[2].metadata.skipped, undefined);
+	t.is(calls[3].metadata.type, 'after');
+	t.is(calls[3].metadata.always, true);
+	t.is(calls[4].metadata.type, 'beforeEach');
+	t.is(calls[4].metadata.skipped, undefined);
+	t.is(calls[5].metadata.type, 'afterEach');
+	t.is(calls[5].metadata.always, true);
+});
+
+test('cleanup() registers matching before and after.always hooks', t => {
+	const {calls, chain} = createTestChain();
+	const implementation = () => {};
+
+	chain.cleanup('title', implementation, 'argument');
+
+	t.is(calls.length, 2);
+	t.like(calls[0].metadata, {type: 'before'});
+	t.like(calls[1].metadata, {type: 'after', always: true});
+	t.deepEqual(calls[0].arguments_, ['title', implementation, 'argument']);
+	t.deepEqual(calls[1].arguments_, ['title', implementation, 'argument']);
+});
+
+test('cleanupEach() registers matching beforeEach and afterEach.always hooks', t => {
+	const {calls, chain} = createTestChain();
+	const implementation = () => {};
+
+	chain.cleanupEach('title', implementation, 'argument');
+
+	t.is(calls.length, 2);
+	t.like(calls[0].metadata, {type: 'beforeEach'});
+	t.like(calls[1].metadata, {type: 'afterEach', always: true});
+	t.deepEqual(calls[0].arguments_, ['title', implementation, 'argument']);
+	t.deepEqual(calls[1].arguments_, ['title', implementation, 'argument']);
+});
+
+test('cleanup skip chains skip both registered hooks', t => {
+	const {calls, chain} = createTestChain();
+	const implementation = () => {};
+
+	chain.cleanup.skip('title', implementation);
+	chain.cleanupEach.skip('title', implementation);
+
+	t.is(calls.length, 4);
+	t.like(calls[0].metadata, {type: 'before', skipped: true});
+	t.like(calls[1].metadata, {type: 'after', always: true, skipped: true});
+	t.like(calls[2].metadata, {type: 'beforeEach', skipped: true});
+	t.like(calls[3].metadata, {type: 'afterEach', always: true, skipped: true});
+});
+
+test('serial cleanup chains preserve the serial flag', t => {
+	const {calls, chain} = createTestChain();
+	const implementation = () => {};
+
+	chain.serial.cleanup('title', implementation);
+	chain.serial.cleanupEach('title', implementation);
+
+	t.is(calls.length, 4);
+	t.like(calls[0].metadata, {type: 'before', serial: true});
+	t.like(calls[1].metadata, {type: 'after', always: true, serial: true});
+	t.like(calls[2].metadata, {type: 'beforeEach', serial: true});
+	t.like(calls[3].metadata, {type: 'afterEach', always: true, serial: true});
 });
 
 test('conditional chains preserve root macro and meta access when skipped', t => {

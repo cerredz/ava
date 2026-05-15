@@ -3,8 +3,12 @@ import anyTest from '../../entrypoints/main.js';
 
 anyTest.skipIf(true).beforeEach(() => {});
 anyTest.runIf(false).afterEach(() => {});
+anyTest.skipIf(true).cleanup(() => {});
+anyTest.runIf(false).cleanupEach(() => {});
 anyTest.skipIf(true).serial.before(() => {});
 anyTest.serial.runIf(true).after(() => {});
+anyTest.skipIf(true).serial.cleanup(() => {});
+anyTest.serial.runIf(true).cleanupEach(() => {});
 
 anyTest.skipIf(true).todo('skipIf todo should be allowed');
 anyTest.runIf(false).todo('runIf todo should be allowed');
