@@ -99,6 +99,28 @@ test('run serial tests before concurrent ones', t => {
 	});
 });
 
+test('randomSeed randomizes serial test order', t => {
+	const array = [];
+	return promiseEnd(new Runner({file: import.meta.url, randomSeed: '4'}), runner => {
+		runner.chain.serial('first', a => {
+			array.push('a');
+			a.end();
+		});
+
+		runner.chain.serial('second', a => {
+			array.push('b');
+			a.end();
+		});
+
+		runner.chain.serial('third', a => {
+			array.push('c');
+			a.end();
+		});
+	}).then(() => {
+		t.strictSame(array, ['c', 'b', 'a']);
+	});
+});
+
 test('anything can be skipped', t => {
 	const array = [];
 	function pusher(title) {

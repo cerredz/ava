@@ -37,6 +37,8 @@ Options:
       --no-worker-threads  Don't use worker threads                    [boolean]
       --node-arguments     Additional Node.js arguments for launching worker
                            processes (specify as a single string)       [string]
+      --randomize          Randomize test file and in-file test order  [boolean]
+      --random-seed        Seed for reproducible randomized test order  [string]
   -s, --serial             Run tests serially                          [boolean]
   -t, --tap                Generate TAP output                         [boolean]
   -T, --timeout            Set global timeout (milliseconds or human-readable,
@@ -79,6 +81,20 @@ Files inside `node_modules` are *always* ignored. So are files starting with `_`
 * `**/tests/**/fixtures/**/*`
 
 When using `npm test`, you can pass positional arguments directly `npm test test2.js`, but flags needs to be passed like `npm test -- --verbose`.
+
+## Randomizing test order
+
+Use `--randomize` to shuffle the selected test files and the serial and concurrent tests declared within each file. AVA reports the seed used for the run:
+
+```console
+npx ava --randomize
+```
+
+If a randomized run exposes an order-dependent failure, rerun it with the reported seed:
+
+```console
+npx ava --random-seed=2f6a5c03d4b8e901
+```
 
 ## Running tests with matching titles
 
